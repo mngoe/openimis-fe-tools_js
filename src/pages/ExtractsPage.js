@@ -121,6 +121,8 @@ const ClaimsUploadBlock = (props) => {
   const [downloadUrl, setDownloadUrl] = useState(null);
   const [imported, setImported] = useState()
   const [failed, setFailed] = useState();
+  // the server's failure lines (e.g. "File 'x.xml': Duplicated claim code")
+  const [failureLines, setFailureLines] = useState([]);
 
   // État initial pour réinitialisation
   const initialState = {
@@ -134,6 +136,7 @@ const ClaimsUploadBlock = (props) => {
     setFiles(null);
     setPassword("");
     setDownloadUrl(null);
+    setFailureLines([]);
   };
 
   const onSubmit = async () => {
@@ -173,6 +176,7 @@ const ClaimsUploadBlock = (props) => {
         setDownloadUrl(url);
         setImported(result.imported)
         setFailed(result.failed)
+        setFailureLines(result.errors || []);
 
         setRequest({
           isLoading: false,
@@ -239,6 +243,15 @@ const ClaimsUploadBlock = (props) => {
               <p>{formatMessage("ClaimsUploadBlock.ResultDialog.errorMessage")}</p>
               <p>{formatMessageWithValues("ClaimsUploadBlock.ResultDialog.imported", {value: imported})}</p>
               <p>{formatMessageWithValues("ClaimsUploadBlock.ResultDialog.failed", {value: failed})}</p>
+              {failureLines.length > 0 && (
+                <Box component="ul" maxHeight={200} overflow="auto">
+                  {failureLines.map((line, i) => (
+                    <li key={i}>
+                      <Typography variant="body2">{line}</Typography>
+                    </li>
+                  ))}
+                </Box>
+              )}
             </>
           )}
           {!request.isLoading && request.status === 504 && (
